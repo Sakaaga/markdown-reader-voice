@@ -698,6 +698,10 @@ details.notes-details summary:hover{color:var(--text);}
 
     <div class="setting-group" id="elevenSettingsGroup">
       <h3>ElevenLabs</h3>
+      <div class="note-box" style="border-color:#e8c9c9;background:#fdf3f3;">
+        <b>ご不便をおかけして申し訳ありません。</b> 以前は運営者が用意した共通のAPIキーで、設定なしにElevenLabsをお使いいただけましたが、現在はご自身のAPIキーが必要な方式に変更しています。
+        理由は、共通キーをアプリ経由（プロキシ経由）で使う方式が、ElevenLabs側の「無料プランの不正利用検知」の対象になり、ある時から読み上げが失敗するようになってしまったためです。ElevenLabsは無料プランについて、複数人・サーバー経由での共有利用を規約上認めておらず、こちらで回避する手段がありませんでした。ご自身のキーであれば、ブラウザから直接ElevenLabsを呼び出す通常の利用形態となるため、この問題は起きにくくなります。
+      </div>
       <div class="note-box">
         ご自身のElevenLabs APIキーを入力してください。<b>キーはこのブラウザにのみ保存され、ElevenLabsへ直接送信されます（弊社サーバーは経由しません）。</b>
         APIキーは <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">ElevenLabsのAPIキー管理ページ</a> から取得できます（要ElevenLabsアカウント・有料プラン推奨）。

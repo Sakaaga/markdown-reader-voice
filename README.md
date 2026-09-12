@@ -26,6 +26,9 @@ https://rt2231.github.io/markdown-reader-voice/
 
 ### 2. ElevenLabsを使う場合（利用者ご自身での設定）
 
+> **以前は運営者が用意した共通のAPIキーで、設定なしにElevenLabsをお使いいただけましたが、現在はご自身のAPIキーが必要な方式に変更しています。ご不便をおかけし申し訳ありません。**
+> 共通キーをアプリ経由（プロキシ経由）で使う方式が、ElevenLabs側の「無料プランの不正利用検知」の対象となり、ある時点から読み上げが失敗するようになりました。ElevenLabsは無料プランについて複数人・サーバー経由での共有利用を規約上想定しておらず、こちら側で回避する手段がなかったため、この方式に変更しています。
+
 ElevenLabsによる高品質な音声合成は、**利用者ご自身のElevenLabs APIキー**を使って、ブラウザから直接ElevenLabsのAPIを呼び出す方式です（運営者のサーバーは一切経由しません）。
 
 1. [ElevenLabs](https://elevenlabs.io/)でアカウントを作成し、[APIキー管理ページ](https://elevenlabs.io/app/settings/api-keys)でAPIキーを取得
