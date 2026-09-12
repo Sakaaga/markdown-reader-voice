@@ -327,6 +327,23 @@ a{color:var(--accent);}
 #content del{opacity:.55;}
 #content a{text-decoration-color:var(--accent-soft-strong);}
 .mermaid{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:1.3em 0;display:flex;justify-content:center;}
+.pdf-page-marker{
+  text-align:center;font-size:11.5px;color:var(--text-faint);
+  margin:2.4em 0 1.6em;letter-spacing:.05em;
+  user-select:none;
+}
+.ocr-note{
+  font-size:12.5px;color:#9a6a00;background:#fff6e0;border:1px solid #f0d998;
+  border-radius:var(--radius-sm);padding:8px 12px;margin:0 0 1.2em;
+  line-height:1.6;
+}
+html[data-theme="dark"] .ocr-note{
+  color:#e6c675;background:#3a2f10;border-color:#5c4a1a;
+}
+#content h1.epub-chapter-title{
+  font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin:2.6em 0 .8em;padding-bottom:.4em;border-bottom:1px solid var(--border);
+}
 
 /* reading units */
 .tts-unit{border-radius:4px;transition:background-color .15s ease, box-shadow .15s ease;cursor:pointer;}
@@ -533,7 +550,7 @@ details.notes-details summary:hover{color:var(--text);}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
-    <input type="file" id="fileInput" accept=".md,.markdown,text/markdown,text/plain" class="sr-only">
+    <input type="file" id="fileInput" accept=".md,.markdown,text/markdown,text/plain,.pdf,application/pdf,.epub,application/epub+zip" class="sr-only">
     <div class="spacer"></div>
     <button class="btn small" id="saveAudioBtn" title="書き出し">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" transform="rotate(180 12 12)"/></svg>
@@ -566,11 +583,11 @@ details.notes-details summary:hover{color:var(--text);}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div id="dropzone">ここに Markdown ファイルをドロップ</div>
+    <div id="dropzone">ここにファイルをドロップ (Markdown / PDF / EPUB)</div>
 
     <div id="empty-state">
       <div id="empty-dropcard">
-        <div class="dz-title">Markdownファイルをドロップ</div>
+        <div class="dz-title">Markdown / PDF / EPUB をドロップ</div>
         <div class="dz-sub">またはツールバーから読み込む</div>
       </div>
     </div>
@@ -681,7 +698,14 @@ details.notes-details summary:hover{color:var(--text);}
 
     <div class="setting-group" id="elevenSettingsGroup">
       <h3>ElevenLabs</h3>
-      <div class="note-box">音声合成はアプリ提供の共有サーバー経由で行われます。APIキーはサーバー側にのみ保存され、ブラウザには一切送られません。</div>
+      <div class="note-box">
+        ご自身のElevenLabs APIキーを入力してください。<b>キーはこのブラウザにのみ保存され、ElevenLabsへ直接送信されます（弊社サーバーは経由しません）。</b>
+        APIキーは <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">ElevenLabsのAPIキー管理ページ</a> から取得できます（要ElevenLabsアカウント・有料プラン推奨）。
+      </div>
+      <div class="field-row">
+        <label for="elevenApiKeyInput">APIキー</label>
+        <input type="password" id="elevenApiKeyInput" placeholder="sk_..." autocomplete="off">
+      </div>
       <div class="setting-row">
         <label for="elevenModelSelect">ElevenLabs モデル</label>
         <select id="elevenModelSelect" class="mini-select">
@@ -761,6 +785,31 @@ details.notes-details summary:hover{color:var(--text);}
       </div>
     </details>
 
+    <details class="notes-details">
+      <summary>PDF・EPUB読み込みについて</summary>
+      <div class="note-box" style="margin-top:8px;">
+        <b>PDF</b><br>
+        PDFには見出しや段落といった構造情報がないため、文字の位置・大きさから見出しや段落を推測して表示しています。元のレイアウトを完全に再現するものではありません。文字情報を含まない（スキャン画像のみの）ページは、ブラウザ内でOCR（文字認識）処理を行います。OCRの認識精度が低いと判断した箇所には注釈を表示しますが、誤字・誤読が完全になくなるわけではありません。
+      </div>
+      <div class="note-box">
+        <b>EPUB</b><br>
+        EPUB内の章を順番に読み込んで表示します。特殊なレイアウト（縦書き専用の装飾やインタラクティブな要素など）は簡略化・省略される場合があります。
+      </div>
+    </details>
+
+    <details class="notes-details">
+      <summary>ElevenLabsエンジンについて</summary>
+      <div class="note-box" style="margin-top:8px;">
+        ElevenLabsエンジンの利用にはご自身のAPIキーが必要です。読み上げにかかる文字数に応じてElevenLabs側でご自身のプランの利用枠が消費されます（課金内容はElevenLabs側の契約に基づきます）。APIキーはこのブラウザ内にのみ保存され、ElevenLabsへ直接送信されます。
+      </div>
+    </details>
+
+    <div class="setting-group">
+      <h3>その他</h3>
+      <div class="setting-row"><label>プライバシーポリシー</label><a href="privacy.html" target="_blank" rel="noopener noreferrer">こちら</a></div>
+      <div class="setting-row"><label>利用規約</label><a href="terms.html" target="_blank" rel="noopener noreferrer">こちら</a></div>
+    </div>
+
   </div>
 </div>
 
@@ -774,6 +823,9 @@ details.notes-details summary:hover{color:var(--text);}
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js"></script>
 
 <script>
 (function(){
@@ -787,6 +839,9 @@ details.notes-details summary:hover{color:var(--text);}
 ========================================================= */
 const WORKER_URL = "https://markdown-reader-api.shirokuma0822.workers.dev"; // fixed shared endpoint for all users
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
+if (window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js";
+}
 
 /* =========================================================
    0. Settings (persisted to localStorage)
@@ -794,6 +849,7 @@ const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const SETTINGS_KEY = "mdvr_settings_v1";
 const defaultSettings = {
   engine: "browser",
+  elevenApiKey: "",
   elevenModel: "eleven_multilingual_v2",
   voiceURI: "",       // browser voice
   elevenVoiceId: "",  // elevenlabs voice id
@@ -870,13 +926,13 @@ function toast(msg, ms=2600){
 }
 
 /* =========================================================
-   2. Loading markdown: file / drag&drop / URL
+   2. Loading files: file / drag&drop / URL  (Markdown / PDF / EPUB)
 ========================================================= */
 $("openFileBtn").onclick = () => fileInput.click();
 $("empty-dropcard").onclick = () => fileInput.click();
 fileInput.onchange = (e) => {
   const f = e.target.files[0];
-  if (f) readFileAsText(f).then(text => loadMarkdown(text, f.name.replace(/\.(md|markdown|txt)$/i,"")));
+  if (f) loadFile(f);
 };
 
 function readFileAsText(file){
@@ -886,6 +942,52 @@ function readFileAsText(file){
     r.onerror = reject;
     r.readAsText(file, "UTF-8");
   });
+}
+function readFileAsArrayBuffer(file){
+  return new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsArrayBuffer(file);
+  });
+}
+
+// Decides which parser to use from a filename/URL and optional MIME type.
+function detectFileKind(name, mimeType){
+  const n = (name || "").toLowerCase();
+  if (n.endsWith(".pdf") || mimeType === "application/pdf") return "pdf";
+  if (n.endsWith(".epub") || mimeType === "application/epub+zip") return "epub";
+  return "markdown";
+}
+function baseName(name){
+  return (name || "document").replace(/\.(md|markdown|txt|pdf|epub)$/i, "");
+}
+
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100MB — this app parses everything in the browser tab itself
+
+async function loadFile(file){
+  if (file.size > MAX_UPLOAD_BYTES){
+    toast(`ファイルサイズが大きすぎます（${Math.round(file.size/1024/1024)}MB）。100MB以下のファイルを選択してください`, 5000);
+    return;
+  }
+  const kind = detectFileKind(file.name, file.type);
+  try{
+    if (kind === "pdf"){
+      toast("PDFを解析しています…");
+      const buf = await readFileAsArrayBuffer(file);
+      await loadPdf(buf, baseName(file.name));
+    } else if (kind === "epub"){
+      toast("EPUBを解析しています…");
+      const buf = await readFileAsArrayBuffer(file);
+      await loadEpub(buf, baseName(file.name));
+    } else {
+      const text = await readFileAsText(file);
+      loadMarkdown(text, baseName(file.name));
+    }
+  }catch(err){
+    console.error(err);
+    toast("読み込みに失敗しました: " + err.message, 4500);
+  }
 }
 
 ["dragenter","dragover"].forEach(ev=>{
@@ -900,7 +1002,7 @@ function readFileAsText(file){
 window.addEventListener("drop", (e)=>{
   e.preventDefault();
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (f) readFileAsText(f).then(text => loadMarkdown(text, f.name.replace(/\.(md|markdown|txt)$/i,"")));
+  if (f) loadFile(f);
 });
 
 $("urlGoBtn").onclick = () => fetchUrlInto($("urlInputTop").value.trim());
@@ -913,6 +1015,35 @@ $("urlInputTop").addEventListener("keydown", (e)=>{ if(e.key==="Enter") fetchUrl
 
 async function fetchUrlInto(url){
   if (!url) return;
+  const kind = detectFileKind(url, "");
+  const name = baseName(decodeURIComponent(url.split("/").pop() || "document").split("?")[0]);
+
+  if (kind === "pdf" || kind === "epub"){
+    // Binary formats: the shared Worker's URL proxy only handles text (Markdown) documents,
+    // so PDF/EPUB loading by URL only works when the host sends CORS headers directly.
+    toast(`${kind === "pdf" ? "PDF" : "EPUB"}を取得しています…`);
+    try{
+      const res = await fetch(url, {mode:"cors"});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const declaredLen = Number(res.headers.get("Content-Length") || 0);
+      if (declaredLen && declaredLen > MAX_UPLOAD_BYTES){
+        throw new Error(`ファイルサイズが大きすぎます（${Math.round(declaredLen/1024/1024)}MB）`);
+      }
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength > MAX_UPLOAD_BYTES){
+        throw new Error(`ファイルサイズが大きすぎます（${Math.round(buf.byteLength/1024/1024)}MB）`);
+      }
+      if (kind === "pdf") await loadPdf(buf, name);
+      else await loadEpub(buf, name);
+      toast("読み込みました");
+      $("urlBarTop").classList.remove("mobile-open");
+    }catch(err){
+      console.error(err);
+      toast("読み込みに失敗しました（PDF/EPUBのURL読み込みは、配信元がCORSに対応している場合のみ動作します）: " + err.message, 5000);
+    }
+    return;
+  }
+
   toast("URL から取得しています…");
   try{
     let text;
@@ -931,7 +1062,6 @@ async function fetchUrlInto(url){
       if (!res.ok) throw new Error("取得に失敗しました (HTTP " + res.status + ")");
       text = await res.text();
     }
-    const name = decodeURIComponent(url.split("/").pop() || "document").replace(/\.(md|markdown|txt)$/i,"");
     loadMarkdown(text, name || "document");
     toast("読み込みました");
     $("urlBarTop").classList.remove("mobile-open");
@@ -1001,29 +1131,33 @@ $("resumeDismissBtn").onclick = ()=>{
   clearBookmark();
 };
 
-function loadMarkdown(mdText, titleGuess){
-  stopPlayback();
-  clearElevenAudioCache();
-  currentDocHash = hashText(mdText);
-  currentMarkdownTitle = guessTitle(mdText) || titleGuess || "無題のドキュメント";
-  docTitleEl.textContent = currentMarkdownTitle;
-  document.title = currentMarkdownTitle + " | 読み上げリーダー";
-
-  // fence off mermaid blocks so they render as <div class="mermaid">
-  const rawHtml = marked.parse(mdText);
-  const clean = DOMPurify.sanitize(rawHtml, {
+function sanitizeHtml(rawHtml){
+  return DOMPurify.sanitize(rawHtml, {
     ADD_ATTR: ["target", "align"],
     // Belt-and-suspenders on top of DOMPurify's already-safe defaults (which strip
     // <script>, on*=, javascript: URLs, etc.): explicitly forbid tags/attrs that have
-    // no legitimate place in a rendered Markdown document but could enable XSS,
-    // clickjacking, or CSS-based data exfiltration if smuggled in via raw HTML.
+    // no legitimate place in a rendered document but could enable XSS, clickjacking,
+    // or CSS-based data exfiltration if smuggled in via raw HTML (Markdown's raw-HTML
+    // passthrough, or a crafted EPUB chapter).
     FORBID_TAGS: ["script","style","iframe","object","embed","form","button","link","meta","base"],
     FORBID_ATTR: ["style","srcdoc","formaction"],
   });
-  contentEl.innerHTML = clean;
-  // Any link that kept target="_blank" (only possible via raw HTML in the source markdown,
-  // since our renderer doesn't add it) must not be able to access window.opener (reverse
-  // tabnabbing protection).
+}
+
+// Shared final step for every document type (Markdown/PDF/EPUB): takes already-sanitized
+// HTML, renders it, and wires up TOC/read-queue/bookmark exactly the same way regardless
+// of where the HTML came from.
+function displayDocument(cleanHtml, title, hashSource){
+  stopPlayback();
+  clearElevenAudioCache();
+  currentDocHash = hashText(hashSource);
+  currentMarkdownTitle = title || "無題のドキュメント";
+  docTitleEl.textContent = currentMarkdownTitle;
+  document.title = currentMarkdownTitle + " | 読み上げリーダー";
+
+  contentEl.innerHTML = cleanHtml;
+  // Any link that kept target="_blank" must not be able to access window.opener
+  // (reverse tabnabbing protection).
   contentEl.querySelectorAll('a[target]').forEach(a=>{
     a.setAttribute("rel", "noopener noreferrer");
   });
@@ -1040,9 +1174,287 @@ function loadMarkdown(mdText, titleGuess){
   updatePlayerEnabled(true);
 }
 
+function loadMarkdown(mdText, titleGuess){
+  revokeEpubImages();
+  const rawHtml = marked.parse(mdText);
+  const clean = sanitizeHtml(rawHtml);
+  const title = guessTitle(mdText) || titleGuess || "無題のドキュメント";
+  displayDocument(clean, title, mdText);
+}
+
 function guessTitle(md){
   const m = md.match(/^#\s+(.+)$/m);
   return m ? m[1].trim() : "";
+}
+
+/* =========================================================
+   3b. PDF loading (best-effort text extraction, not a pixel-perfect PDF viewer)
+   ---------------------------------------------------------------------------
+   PDFs have no semantic structure (headings/paragraphs) the way Markdown/EPUB do —
+   just positioned text runs. We reconstruct a readable approximation: group text
+   items into lines by Y position, lines into paragraphs by vertical gaps, and guess
+   headings from relative font size. This is intentionally "good enough to read and
+   listen to", not a faithful visual reproduction of the original layout.
+
+   Pages with NO embedded text layer at all (scanned/photographed pages with no OCR
+   already baked into the PDF) are rendered to an image and run through in-browser
+   OCR (Tesseract.js) instead of being silently skipped. Low-confidence OCR results
+   are flagged with a visible annotation rather than presented as if they were exact.
+========================================================= */
+const OCR_LANGS = "jpn+eng";
+const OCR_CONFIDENCE_WARN_THRESHOLD = 75; // Tesseract's 0-100 mean confidence score
+const OCR_MAX_PAGES = 40; // safety cap so a huge scanned book can't hang the tab indefinitely
+let ocrWorker = null;
+
+async function getOcrWorker(){
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) throw new Error("OCR用のライブラリが読み込まれていません");
+  ocrWorker = await Tesseract.createWorker(OCR_LANGS);
+  return ocrWorker;
+}
+
+async function ocrPageToHtml(page, pageNum, totalPages){
+  const viewport = page.getViewport({ scale: 2.2 }); // higher scale = better OCR accuracy, still reasonable perf
+  const canvas = document.createElement("canvas");
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext("2d");
+  await page.render({ canvasContext: ctx, viewport }).promise;
+
+  const worker = await getOcrWorker();
+  const { data } = await worker.recognize(canvas);
+  const text = (data.text || "").trim();
+  const confidence = typeof data.confidence === "number" ? data.confidence : 0;
+
+  if (!text){
+    return [`<div class="pdf-page-marker">— ページ ${pageNum} / ${totalPages}（OCR: 文字を検出できませんでした） —</div>`];
+  }
+
+  const parts = [`<div class="pdf-page-marker">— ページ ${pageNum} / ${totalPages}（OCRで読み取り） —</div>`];
+  if (confidence < OCR_CONFIDENCE_WARN_THRESHOLD){
+    parts.push(`<div class="ocr-note">⚠ OCRの認識信頼度が低めです（推定 ${Math.round(confidence)}%）。誤字・誤読が含まれている可能性があります。</div>`);
+  }
+  // Tesseract separates paragraphs with blank lines; join single line-breaks within a
+  // paragraph (likely just wrapped text) and treat blank lines as paragraph boundaries.
+  text.split(/\n\s*\n/).forEach(block=>{
+    const joined = block.replace(/\s*\n\s*/g, "").trim();
+    if (joined) parts.push(`<p>${escapeHtml(joined)}</p>`);
+  });
+  return parts;
+}
+
+async function loadPdf(arrayBuffer, titleGuess){
+  revokeEpubImages();
+  if (!window.pdfjsLib) throw new Error("PDF読み込み用のライブラリが読み込まれていません");
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+  let meta = null;
+  try{ meta = await pdf.getMetadata(); }catch(e){}
+  const metaTitle = meta && meta.info && meta.info.Title ? String(meta.info.Title).trim() : "";
+
+  const htmlParts = [];
+  let ocrPageCount = 0;
+  let ocrCapReached = false;
+
+  for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+    const page = await pdf.getPage(pageNum);
+    const textContent = await page.getTextContent();
+    const items = textContent.items.filter(it => it.str && it.str.trim().length);
+
+    if (!items.length){
+      // No embedded text layer on this page at all — fall back to OCR.
+      if (ocrPageCount >= OCR_MAX_PAGES){
+        if (!ocrCapReached){
+          ocrCapReached = true;
+          htmlParts.push(`<div class="ocr-note">⚠ OCR処理できるページ数の上限（${OCR_MAX_PAGES}ページ）に達したため、これ以降の画像のみのページは読み込みをスキップしています。</div>`);
+        }
+        continue;
+      }
+      ocrPageCount++;
+      toast(`OCR処理中… ${pageNum} / ${pdf.numPages} ページ`, 6000);
+      try{
+        const ocrHtml = await ocrPageToHtml(page, pageNum, pdf.numPages);
+        htmlParts.push(...ocrHtml);
+      }catch(err){
+        console.error("OCR failed for page", pageNum, err);
+        htmlParts.push(`<div class="pdf-page-marker">— ページ ${pageNum} / ${pdf.numPages} —</div>`);
+        htmlParts.push(`<div class="ocr-note">⚠ このページのOCR処理に失敗しました: ${escapeHtml(err.message)}</div>`);
+      }
+      continue;
+    }
+
+    // Group into lines: items whose baseline Y is within a small tolerance of each other.
+    const lines = [];
+    let currentLine = null;
+    const sorted = items.slice().sort((a,b)=> b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
+    sorted.forEach(it=>{
+      const y = it.transform[5];
+      const height = Math.abs(it.transform[3]) || it.height || 10;
+      if (currentLine && Math.abs(currentLine.y - y) < height * 0.5){
+        currentLine.text += (currentLine.text.endsWith(" ") ? "" : " ") + it.str;
+        currentLine.height = Math.max(currentLine.height, height);
+      } else {
+        currentLine = { y, height, text: it.str };
+        lines.push(currentLine);
+      }
+    });
+
+    htmlParts.push(`<div class="pdf-page-marker">— ページ ${pageNum} / ${pdf.numPages} —</div>`);
+
+    // Group lines into paragraphs by vertical gap, and flag probable headings by font size.
+    const medianHeight = median(lines.map(l=>l.height)) || 10;
+    let para = [];
+    let prevY = null;
+    const flushPara = ()=>{
+      if (!para.length) return;
+      const text = para.join(" ").replace(/\s+/g," ").trim();
+      if (text) htmlParts.push(`<p>${escapeHtml(text)}</p>`);
+      para = [];
+    };
+    lines.forEach(line=>{
+      const text = line.text.replace(/\s+/g," ").trim();
+      if (!text) return;
+      const gap = prevY === null ? 0 : prevY - line.y;
+      const isHeading = line.height > medianHeight * 1.35 && text.length < 90;
+      if (isHeading){
+        flushPara();
+        htmlParts.push(`<h2>${escapeHtml(text)}</h2>`);
+      } else {
+        if (gap > line.height * 1.8) flushPara();
+        para.push(text);
+      }
+      prevY = line.y;
+    });
+    flushPara();
+  }
+
+  if (ocrWorker){
+    // Free the OCR worker's memory once the whole document has been processed —
+    // no need to keep it alive between separate PDF loads.
+    ocrWorker.terminate().catch(()=>{});
+    ocrWorker = null;
+  }
+
+  function median(arr){
+    if (!arr.length) return 0;
+    const s = arr.slice().sort((a,b)=>a-b);
+    return s[Math.floor(s.length/2)];
+  }
+
+  const html = htmlParts.join("\n");
+  const clean = sanitizeHtml(html);
+  const title = metaTitle || titleGuess || "無題のPDF";
+  displayDocument(clean, title, title + ":" + pdf.numPages + ":" + arrayBuffer.byteLength);
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* =========================================================
+   3c. EPUB loading
+   ---------------------------------------------------------------------------
+   EPUB chapters are already XHTML, so — unlike PDF — this reuses our HTML
+   rendering pipeline almost directly: unzip, resolve container.xml -> OPF ->
+   spine reading order, then read/concatenate each chapter's <body>. Images
+   referenced by relative paths inside the zip are converted to blob URLs so
+   they actually display.
+========================================================= */
+let epubImageUrls = []; // tracked so we can revoke them when a new document loads
+
+function revokeEpubImages(){
+  epubImageUrls.forEach(u => URL.revokeObjectURL(u));
+  epubImageUrls = [];
+}
+
+function resolvePath(base, relative){
+  if (/^https?:\/\//i.test(relative)) return relative;
+  const baseParts = base.split("/"); baseParts.pop();
+  const relParts = relative.split("/");
+  for (const part of relParts){
+    if (part === "." || part === "") continue;
+    if (part === "..") baseParts.pop();
+    else baseParts.push(part);
+  }
+  return baseParts.join("/");
+}
+
+async function loadEpub(arrayBuffer, titleGuess){
+  if (!window.JSZip) throw new Error("EPUB読み込み用のライブラリが読み込まれていません");
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  const parser = new DOMParser();
+
+  const containerXml = await zip.file("META-INF/container.xml").async("string");
+  const containerDoc = parser.parseFromString(containerXml, "application/xml");
+  const opfPath = containerDoc.querySelector("rootfile").getAttribute("full-path");
+
+  const opfXml = await zip.file(opfPath).async("string");
+  const opfDoc = parser.parseFromString(opfXml, "application/xml");
+
+  const bookTitle = (opfDoc.querySelector("metadata > title, metadata > *|title")?.textContent || "").trim();
+
+  const manifest = {};
+  opfDoc.querySelectorAll("manifest > item").forEach(item=>{
+    manifest[item.getAttribute("id")] = {
+      href: item.getAttribute("href"),
+      type: item.getAttribute("media-type"),
+    };
+  });
+  const spineIds = Array.from(opfDoc.querySelectorAll("spine > itemref")).map(it => it.getAttribute("idref"));
+
+  // Revoke any blob URLs from a previously loaded EPUB before creating new ones.
+  revokeEpubImages();
+
+  const htmlParts = [];
+  let chapterIndex = 0;
+
+  for (const id of spineIds){
+    const item = manifest[id];
+    if (!item || !/xhtml|html/i.test(item.type || "")) continue;
+    const chapterPath = resolvePath(opfPath, item.href);
+    const file = zip.file(chapterPath);
+    if (!file) continue;
+    chapterIndex++;
+
+    const xhtml = await file.async("string");
+    const chapterDoc = parser.parseFromString(xhtml, "text/html"); // lenient HTML parsing
+    const body = chapterDoc.body;
+    if (!body) continue;
+
+    // Inline images as blob URLs (their src is a relative path inside the zip, which the
+    // browser has no way to resolve on its own).
+    const imgs = Array.from(body.querySelectorAll("img"));
+    for (const img of imgs){
+      const src = img.getAttribute("src");
+      if (!src) continue;
+      const imgPath = resolvePath(chapterPath, src);
+      const imgFile = zip.file(imgPath);
+      if (!imgFile) { img.remove(); continue; }
+      try{
+        const blob = await imgFile.async("blob");
+        const url = URL.createObjectURL(blob);
+        epubImageUrls.push(url);
+        img.setAttribute("src", url);
+      }catch(e){ img.remove(); }
+    }
+
+    // Most EPUB chapters already open with their own heading (h1/h2/h3) — if so, trust it
+    // and don't add a duplicate. Only synthesize one as a fallback (from <title>, or a
+    // generic "第N章") when the chapter has no heading of its own, so there's still
+    // something usable in the TOC and for TTS to announce.
+    const firstEl = body.firstElementChild;
+    const startsWithHeading = firstEl && /^H[1-3]$/.test(firstEl.tagName);
+    if (!startsWithHeading){
+      const fallbackTitle = (chapterDoc.querySelector("title")?.textContent || "").trim() || ("第" + chapterIndex + "章");
+      htmlParts.push(`<h1 class="epub-chapter-title">${escapeHtml(fallbackTitle)}</h1>`);
+    }
+    htmlParts.push(body.innerHTML);
+  }
+
+  const html = htmlParts.join("\n");
+  const clean = sanitizeHtml(html);
+  const title = bookTitle || titleGuess || "無題のEPUB";
+  displayDocument(clean, title, title + ":" + spineIds.length + ":" + arrayBuffer.byteLength);
 }
 
 function postProcessContent(){
@@ -1659,18 +2071,37 @@ function clearElevenAudioCache(){
   audioDurations.clear();
 }
 
+const ELEVENLABS_API_BASE = "https://api.elevenlabs.io";
+
 async function fetchElevenAudio(unitIndex){
   if (audioCache.has(unitIndex)) return audioCache.get(unitIndex);
   const u = readQueue[unitIndex];
-  if (!WORKER_URL) throw new Error("ElevenLabsエンジンは現在利用できません（サーバー未設定）");
-  const res = await fetch(WORKER_URL.replace(/\/$/,"") + "/api/tts", {
-    method:"POST",
-    headers: { "Content-Type":"application/json" },
-    body: JSON.stringify({ text: u.spokenText, voiceId: settings.elevenVoiceId, modelId: settings.elevenModel })
-  });
+  if (!settings.elevenApiKey) throw new Error("ElevenLabsのAPIキーが設定されていません（設定画面から入力してください）");
+  if (!settings.elevenVoiceId) throw new Error("音声が選択されていません");
+
+  let res;
+  try{
+    res = await fetch(`${ELEVENLABS_API_BASE}/v1/text-to-speech/${encodeURIComponent(settings.elevenVoiceId)}`, {
+      method: "POST",
+      headers: {
+        "xi-api-key": settings.elevenApiKey,
+        "Content-Type": "application/json",
+        "Accept": "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text: u.spokenText.slice(0, 5000),
+        model_id: settings.elevenModel || "eleven_multilingual_v2",
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+    });
+  }catch(networkErr){
+    // fetch() throws a generic TypeError (no HTTP status) for both offline connections
+    // and browser-level CORS blocks — there's no way to tell them apart from JS alone.
+    throw new Error("ElevenLabsへの接続に失敗しました（通信環境の問題か、ブラウザのCORS制限の可能性があります）: " + networkErr.message);
+  }
   if (!res.ok){
     const errText = await res.text().catch(()=> "");
-    throw new Error("ElevenLabs 取得エラー (" + res.status + ") " + errText.slice(0,140));
+    throw new Error("ElevenLabs 取得エラー (" + res.status + ") " + errText.slice(0,200));
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -1693,7 +2124,7 @@ async function speakUnitEleven(index, token){
   }catch(err){
     console.error(err);
     if (token === playToken){
-      toast("ElevenLabs 読み上げに失敗しました: " + err.message, 4000);
+      toast("ElevenLabs 読み上げに失敗しました: " + err.message, 4500);
       pausePlayback();
     }
   }
@@ -2130,25 +2561,35 @@ function refreshEngineUi(){
       voiceSelect.value = settings.elevenVoiceId;
       saveSettings();
     }
-    if (!elevenVoices.length && !elevenVoicesLoading) loadElevenVoices();
+    if (!elevenVoices.length && !elevenVoicesLoading && settings.elevenApiKey) loadElevenVoices();
   } else {
     populateBrowserVoices();
   }
 }
 
 async function loadElevenVoices(){
-  if (!WORKER_URL){
-    elevenStatus.textContent = "現在ElevenLabsは利用できません（サーバー未設定）";
+  if (!settings.elevenApiKey){
+    elevenStatus.textContent = "";
     return;
   }
   elevenVoicesLoading = true;
   elevenStatus.textContent = "音声一覧を取得中…";
   try{
-    const res = await fetch(WORKER_URL.replace(/\/$/,"") + "/api/voices");
-    if (!res.ok) throw new Error("HTTP " + res.status);
+    let res;
+    try{
+      res = await fetch(`${ELEVENLABS_API_BASE}/v1/voices`, {
+        headers: { "xi-api-key": settings.elevenApiKey },
+      });
+    }catch(networkErr){
+      throw new Error("接続に失敗しました（通信環境の問題か、ブラウザのCORS制限の可能性があります）: " + networkErr.message);
+    }
+    if (!res.ok){
+      const errText = await res.text().catch(()=> "");
+      throw new Error("HTTP " + res.status + " " + errText.slice(0,200));
+    }
     const data = await res.json();
-    elevenVoices = data.voices || [];
-    elevenStatus.textContent = elevenVoices.length ? "" : "音声が見つかりませんでした";
+    elevenVoices = (data.voices || []).map(v => ({ voice_id: v.voice_id, name: v.name }));
+    elevenStatus.textContent = elevenVoices.length ? `音声 ${elevenVoices.length} 件を取得しました` : "音声が見つかりませんでした";
     refreshEngineUi();
   }catch(err){
     elevenStatus.textContent = "音声一覧の取得に失敗しました: " + err.message;
@@ -2157,17 +2598,19 @@ async function loadElevenVoices(){
   }
 }
 
-if (!WORKER_URL){
+function refreshElevenCardAvailability(){
   const elevenCard = $("engineCardEleven");
-  elevenCard.style.opacity = "0.5";
-  elevenCard.style.cursor = "default";
-  elevenCard.title = "現在利用できません";
+  const available = !!settings.elevenApiKey;
+  elevenCard.style.opacity = available ? "1" : "0.5";
+  elevenCard.style.cursor = available ? "pointer" : "default";
+  elevenCard.title = available ? "" : "設定画面でAPIキーを入力すると使えます";
 }
+refreshElevenCardAvailability();
 
 engineCards.forEach(card=>{
   card.onclick = ()=>{
-    if (card.dataset.engine === "elevenlabs" && !WORKER_URL){
-      toast("ElevenLabsエンジンは現在利用できません");
+    if (card.dataset.engine === "elevenlabs" && !settings.elevenApiKey){
+      toast("先に設定画面でElevenLabsのAPIキーを入力してください");
       return;
     }
     if (card.dataset.engine === settings.engine) return;
@@ -2179,6 +2622,17 @@ engineCards.forEach(card=>{
 });
 $("elevenModelSelect").value = settings.elevenModel;
 $("elevenModelSelect").onchange = (e)=>{ settings.elevenModel = e.target.value; saveSettings(); };
+
+const elevenApiKeyInput = $("elevenApiKeyInput");
+elevenApiKeyInput.value = settings.elevenApiKey;
+elevenApiKeyInput.onchange = (e)=>{
+  settings.elevenApiKey = e.target.value.trim();
+  saveSettings();
+  refreshElevenCardAvailability();
+  elevenVoices = [];
+  settings.elevenVoiceId = "";
+  if (settings.engine === "elevenlabs") loadElevenVoices();
+};
 
 refreshEngineUi();
 

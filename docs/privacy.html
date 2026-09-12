@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシーポリシー | 読み上げリーダー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --bg-soft:#f7f8fa; --border:#e6e8ec;
+  --text:#1a1d24; --text-muted:#5a6072; --accent:#3b6bf6;
+  --font:"Inter","Zen Kaku Gothic New","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--font);
+  line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:48px 24px 96px;}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;font-size:13.5px;margin-bottom:28px;}
+.back:hover{color:var(--accent);}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
+.updated{font-size:12.5px;color:var(--text-muted);margin:0 0 32px;}
+h2{font-size:17px;font-weight:700;margin:2em 0 .6em;padding-bottom:.3em;border-bottom:1px solid var(--border);}
+p,li{font-size:14.5px;color:var(--text);}
+ul,ol{padding-left:1.4em;}
+li{margin:.3em 0;}
+a{color:var(--accent);}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:13.5px;}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+th{background:var(--bg-soft);}
+strong{color:var(--text);}
+code{background:var(--bg-soft);padding:.1em .4em;border-radius:4px;font-size:.9em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; アプリに戻る</a>
+  
+  <h1>プライバシーポリシー</h1>
+  <p class="updated">最終更新日: 2026年（本アプリの更新のたびに随時見直します）</p>
+
+  <p>「読み上げリーダー（Markdown Voice Reader、以下「本アプリ」）」における利用者情報の取り扱いについて説明します。本アプリは個人開発者（RT2231）が無償で提供するWebアプリです。</p>
+
+  <h2>基本方針</h2>
+  <p>本アプリは、<strong>利用者のアカウント登録を必要とせず、運営者（RT2231）のサーバーに利用者のドキュメント内容や音声データを送信・保存する仕組みを持ちません。</strong> 読み込んだMarkdown・PDF・EPUBファイルの解析、表示、音声合成のための文字列処理は、すべて利用者ご自身のブラウザ内で行われます。</p>
+
+  <h2>収集していない情報</h2>
+  <p>以下について、本アプリは一切収集・保存していません。</p>
+  <ul>
+    <li>アカウント情報、氏名、メールアドレスなどの個人情報</li>
+    <li>読み込んだドキュメントの内容（ファイル・PDF・EPUB・URL先の本文）</li>
+    <li>利用状況の分析・アクセス解析（Google Analyticsなどのトラッキングツールは使用していません）</li>
+    <li>Cookie</li>
+  </ul>
+
+  <h2>ブラウザ内にのみ保存される情報</h2>
+  <p>以下の情報は、利用者ご自身のブラウザの LocalStorage に保存され、<strong>運営者のサーバーには一切送信されません。</strong></p>
+  <ul>
+    <li>読み上げ・表示に関する設定（速度・ピッチ・音量・声の選択・見た目の設定など）</li>
+    <li>ElevenLabsをお使いの場合の<strong>ご自身のAPIキー</strong></li>
+    <li>「続きから再生」機能のための、読んでいた位置の記録（しおり）</li>
+  </ul>
+  <p>これらはブラウザのキャッシュ・データを削除すると失われます。他の端末やブラウザとは共有されません。</p>
+
+  <h2>第三者サービスとの関係</h2>
+  <p>本アプリの動作にあたり、以下の第三者サービスと通信が発生します。それぞれのプライバシーポリシーもご確認ください。</p>
+  <table>
+    <tr><th>サービス</th><th>用途</th><th>送信される情報</th></tr>
+    <tr><td>GitHub Pages</td><td>本アプリ自体のホスティング</td><td>通常のWebアクセスログ（GitHubの<a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>参照）</td></tr>
+    <tr><td>jsDelivr（CDN）</td><td>Markdown解析・PDF解析・OCR等に使うライブラリの配信</td><td>アクセス元のIPアドレス等、通常のリソース取得に伴う情報</td></tr>
+    <tr><td>Google Fonts</td><td>文字フォントの配信</td><td>同上</td></tr>
+    <tr><td>ElevenLabs</td><td>音声合成（ご自身のAPIキーを設定した場合のみ）</td><td>読み上げ対象のテキスト。<strong>利用者のブラウザから直接ElevenLabsへ送信され、運営者は内容を一切閲覧・保存できません。</strong>取り扱いはElevenLabsの<a href="https://elevenlabs.io/privacy-policy" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>に従います</td></tr>
+    <tr><td>Cloudflare Workers</td><td>URL指定でMarkdownを読み込む際、読み込み先がCORSに対応していない場合のみ、代理取得のために利用</td><td>指定されたURLとその取得結果。運営者側でログ・保存は行っていませんが、通信経路として一時的に経由します</td></tr>
+  </table>
+
+  <h2>Tesseract.js（OCR）について</h2>
+  <p>PDFの画像スキャンページの文字認識（OCR）は、ブラウザ内でTesseract.js（WebAssembly）を実行して行っています。画像データが外部サーバーに送信されることはありません。認識に必要な言語データ（数MB）は初回利用時にjsDelivrからダウンロードされます。</p>
+
+  <h2>お子様の利用について</h2>
+  <p>本アプリは特定の年齢層を対象としたものではなく、年齢確認の仕組みは設けていません。</p>
+
+  <h2>このポリシーの変更</h2>
+  <p>本アプリの機能追加・変更に伴い、本ポリシーの内容は予告なく更新される場合があります。重要な変更がある場合は、本アプリの設定画面や本リポジトリのREADME等でお知らせするよう努めます。</p>
+
+  <h2>お問い合わせ</h2>
+  <p>本ポリシーに関するご質問は、<a href="https://github.com/RT2231/markdown-reader-voice" target="_blank" rel="noopener noreferrer">GitHubリポジトリ</a>のIssueよりご連絡ください。</p>
+
+</div>
+</body>
+</html>
