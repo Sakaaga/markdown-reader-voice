@@ -6,7 +6,7 @@
 
 ## 1. サービスの内容
 
-本アプリは、Markdown・PDF・EPUBファイルを読み込み、表示および音声読み上げを行う、個人開発者（RT2231）が無償で提供するWebアプリです。ブラウザ標準の音声合成、または利用者ご自身が用意したElevenLabsのAPIキーによる音声合成を利用できます。
+本アプリは、Markdown・PDF・EPUBファイルを読み込み、表示および音声読み上げを行う、個人開発者（Sakaaga）が無償で提供するWebアプリです。ブラウザ標準の音声合成、または利用者ご自身が用意したElevenLabsのAPIキーによる音声合成を利用できます。
 
 ## 2. 無保証
 
@@ -41,7 +41,7 @@
 
 本アプリを利用して読み込む文書（Markdown・PDF・EPUB）の著作権は、当該文書の権利者に帰属します。本アプリは文書の内容を保存・公開するものではなく、あくまで利用者の手元での表示・読み上げを補助するツールです。文書の利用が著作権法上適法であることの確認は、利用者ご自身の責任で行ってください。
 
-本アプリ自体のソースコードのライセンスについては、[GitHubリポジトリ](https://github.com/RT2231/markdown-reader-voice)の記載に従います。
+本アプリ自体のソースコードのライセンスについては、[GitHubリポジトリ](https://github.com/Sakaaga/markdown-reader-voice)の記載に従います。
 
 ## 7. 規約の変更
 
@@ -53,4 +53,4 @@
 
 ## お問い合わせ
 
-本規約に関するご質問は、[GitHubリポジトリ](https://github.com/RT2231/markdown-reader-voice)のIssueよりご連絡ください。
+本規約に関するご質問は、[GitHubリポジトリ](https://github.com/Sakaaga/markdown-reader-voice)のIssueよりご連絡ください。

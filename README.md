@@ -7,7 +7,7 @@ Markdown・PDF・EPUBファイルを読み込み、表示しながら音声で�
 
 ## 公開URL
 
-https://rt2231.github.io/markdown-reader-voice/
+https://sakaaga.github.io/markdown-reader-voice/
 
 ## ファイル構成
 

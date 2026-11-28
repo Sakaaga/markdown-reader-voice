@@ -8,7 +8,7 @@
 
 ## 脆弱性の報告方法
 
-脆弱性を見つけた場合は、**公開のGitHub Issueは使わずに**、リポジトリオーナー（[@RT2231](https://github.com/RT2231)）へ直接ご連絡ください。GitHubの [Private vulnerability reporting](https://docs.github.com/ja/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability) 機能（Security タブ → 「Report a vulnerability」）の利用を推奨します。
+脆弱性を見つけた場合は、**公開のGitHub Issueは使わずに**、リポジトリオーナー（[@Sakaaga](https://github.com/Sakaaga)）へ直接ご連絡ください。GitHubの [Private vulnerability reporting](https://docs.github.com/ja/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability) 機能（Security タブ → 「Report a vulnerability」）の利用を推奨します。
 
 ## 自動コードスキャン
 

@@ -12,5 +12,5 @@ name = "markdown-reader-api"
 main = "worker.js"
 compatibility_date = "2024-11-01"
 
-# ELEVENLABS_API_KEY と（推奨）ALLOWED_ORIGIN は、コードに書かず
-# ダッシュボードの「設定 → 変数とシークレット」から設定してください。
+# このWorkerはURL読み込み用のCORS回避プロキシのみで、APIキー等のシークレットは不要です。
+# （推奨）ALLOWED_ORIGIN は、コードに書かずダッシュボードの「設定 → 変数とシークレット」から設定してください。
