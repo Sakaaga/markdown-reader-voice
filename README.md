@@ -3,11 +3,11 @@
 <a href="https://tsukutta.app/apps/7c82391d-9226-45da-a45f-db4ea8504254"><img src="https://tsukutta.app/api/badge/7c82391d-9226-45da-a45f-db4ea8504254?lang=ja" alt="Tsukuttaに掲載中" width="200" height="40"></a>
 
 Markdown・PDF・EPUBファイルを読み込み、表示しながら音声で読み上げる単一HTMLのWebアプリです。
-`docs/index.html` を GitHub Pages / Cloudflare Pages などにそのまま置くだけで動作します（ビルド不要）。
+`docs/index.html` を Cloudflare Pages などにそのまま置くだけで動作します（ビルド不要）。
 
 ## 公開URL
 
-https://sakaaga.github.io/markdown-reader-voice/
+https://markdown-reader-voicer-rt2231.pages.dev/
 
 ## ファイル構成
 
@@ -22,7 +22,7 @@ https://sakaaga.github.io/markdown-reader-voice/
 
 ### 1. アプリ本体（必須）
 
-`docs/index.html` を GitHub Pages などにアップロードするだけで、**ブラウザ標準音声（SpeechSynthesis）・Markdown/PDF/EPUBの読み込みはすぐ使えます**。追加設定は不要です。
+`docs/index.html` を Cloudflare Pages などにアップロードするだけで、**ブラウザ標準音声（SpeechSynthesis）・Markdown/PDF/EPUBの読み込みはすぐ使えます**。追加設定は不要です。
 
 ### 2. ElevenLabsを使う場合（利用者ご自身での設定）
 
@@ -46,7 +46,7 @@ ElevenLabsによる高品質な音声合成は、**利用者ご自身のElevenLa
 1. Cloudflareダッシュボード → **Workers & Pages** → **Workers を作成する**
 2. 名前を付けて作成（例: `markdown-reader-voice-api`）
 3. エディタを開き、`worker.js` の中身を全部貼り付けて **保存してデプロイ**
-4. （推奨）Workerの **設定 → 変数とシークレット** で `ALLOWED_ORIGIN` にアプリを公開しているオリジン（例: `https://your-name.github.io`）を設定
+4. （推奨）Workerの **設定 → 変数とシークレット** で `ALLOWED_ORIGIN` にアプリを公開しているオリジン（例: `https://your-app.pages.dev`）を設定
 5. Workerの **設定 → トリガー** に表示されるURLをコピーし、`docs/index.html` 内の `const WORKER_URL = "..."` に貼り付けてから配信
 
 KV・D1・Pagesは使用していません（Worker単体で完結します）。

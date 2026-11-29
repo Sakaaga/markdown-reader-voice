@@ -17,7 +17,7 @@
  *      中身を貼り付けて保存・デプロイ
  *   3. （推奨）作成したWorkerの「設定」→「変数とシークレット」で以下を追加:
  *        - 名前: ALLOWED_ORIGIN  値: アプリを公開しているオリジン
- *          （例: https://your-name.github.io）種別: 変数
+ *          （例: https://your-app.pages.dev）種別: 変数
  *          未設定の場合、どのWebサイトからでも呼び出せてしまうため設定を推奨します。
  *   4. 「設定」→「トリガー」に表示されている Worker の URL をコピーし、
  *      index.html 内の `const WORKER_URL = "..."` にその値を貼り付けてから配信してください
@@ -43,7 +43,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     // ALLOWED_ORIGIN may list several origins, comma-separated, e.g.
-    //   https://sakaaga.github.io,https://markdown-reader-voicer-rt2231.pages.dev
+    //   https://markdown-reader-voicer-rt2231.pages.dev
     // The browser only accepts ONE value, so we echo back the request's Origin
     // when it is on the list, and never reflect an origin that isn't.
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(s => s.trim()).filter(Boolean);
