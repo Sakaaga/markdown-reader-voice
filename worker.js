@@ -42,7 +42,14 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;   // PDF/EPUB: matches the app's own 1
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const allowOrigin = env.ALLOWED_ORIGIN && env.ALLOWED_ORIGIN.length ? env.ALLOWED_ORIGIN : "*";
+    // ALLOWED_ORIGIN may list several origins, comma-separated, e.g.
+    //   https://sakaaga.github.io,https://markdown-reader-voicer-rt2231.pages.dev
+    // The browser only accepts ONE value, so we echo back the request's Origin
+    // when it is on the list, and never reflect an origin that isn't.
+    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(s => s.trim()).filter(Boolean);
+    const reqOrigin = request.headers.get("Origin") || "";
+    const allowOrigin = allowed.length === 0 ? "*"
+      : (allowed.includes(reqOrigin) ? reqOrigin : allowed[0]);
 
     // CORS: the browser may only read this response if the origin matches. When
     // ALLOWED_ORIGIN is set, we echo it back exactly (never "*" in that case), and
