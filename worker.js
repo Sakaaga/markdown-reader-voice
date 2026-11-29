@@ -36,17 +36,22 @@
  */
 
 const FETCH_TIMEOUT_MS = 10000;
-const MAX_RESPONSE_BYTES = 2 * 1024 * 1024; // 2MB — this proxy is meant for markdown documents, not large files
+const MAX_TEXT_BYTES = 2 * 1024 * 1024;     // Markdown: 2MB is plenty
+const MAX_FILE_BYTES = 100 * 1024 * 1024;   // PDF/EPUB: matches the app's own 100MB limit
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const allowOrigin = env.ALLOWED_ORIGIN && env.ALLOWED_ORIGIN.length ? env.ALLOWED_ORIGIN : "*";
 
+    // CORS: the browser may only read this response if the origin matches. When
+    // ALLOWED_ORIGIN is set, we echo it back exactly (never "*" in that case), and
+    // expose the headers the app reads (content type / length) for binary files.
     const corsHeaders = {
       "Access-Control-Allow-Origin": allowOrigin,
       "Access-Control-Allow-Methods": "GET,OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Expose-Headers": "Content-Type, Content-Length",
       "Vary": "Origin",
     };
 
@@ -56,7 +61,10 @@ export default {
 
     try {
       if (url.pathname === "/api/fetch-url" && request.method === "GET") {
-        return await handleFetchUrl(url, corsHeaders);
+        return await handleFetchUrl(url, corsHeaders, "text");
+      }
+      if (url.pathname === "/api/fetch-file" && request.method === "GET") {
+        return await handleFetchUrl(url, corsHeaders, "binary");
       }
       return new Response("Not found", { status: 404, headers: corsHeaders });
     } catch (err) {
@@ -118,7 +126,7 @@ function isBlockedHost(hostname) {
   return false;
 }
 
-async function handleFetchUrl(url, corsHeaders) {
+async function handleFetchUrl(url, corsHeaders, mode) {
   const target = url.searchParams.get("url");
   if (!target) {
     return json({ error: "url query parameter is required" }, 400, corsHeaders);
@@ -150,17 +158,29 @@ async function handleFetchUrl(url, corsHeaders) {
     return json({ error: `Fetch failed with status ${res.status}` }, res.status, corsHeaders);
   }
 
+  const limit = mode === "binary" ? MAX_FILE_BYTES : MAX_TEXT_BYTES;
+  const declared = Number(res.headers.get("Content-Length") || 0);
+  if (declared && declared > limit) {
+    return json({ error: "Response too large" }, 413, corsHeaders);
+  }
+
   let bytes;
   try {
-    bytes = await readBodyWithLimit(res, MAX_RESPONSE_BYTES);
+    bytes = await readBodyWithLimit(res, limit);
   } catch (err) {
     return json({ error: err.message }, 413, corsHeaders);
   }
-  const text = new TextDecoder("utf-8").decode(bytes);
 
   const headers = new Headers(corsHeaders);
+  if (mode === "binary") {
+    // Pass the bytes through untouched so PDF/EPUB stay valid files.
+    headers.set("Content-Type", res.headers.get("Content-Type") || "application/octet-stream");
+    headers.set("Content-Length", String(bytes.byteLength));
+    headers.set("Cache-Control", "no-store");
+    return new Response(bytes, { status: 200, headers });
+  }
   headers.set("Content-Type", "text/plain; charset=utf-8");
-  return new Response(text, { status: 200, headers });
+  return new Response(new TextDecoder("utf-8").decode(bytes), { status: 200, headers });
 }
 
 function json(obj, status, corsHeaders) {

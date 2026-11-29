@@ -1027,13 +1027,21 @@ async function fetchUrlInto(url){
     // so PDF/EPUB loading by URL only works when the host sends CORS headers directly.
     toast(`${kind === "pdf" ? "PDF" : "EPUB"}を取得しています…`);
     try{
-      const res = await fetch(url, {mode:"cors"});
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const declaredLen = Number(res.headers.get("Content-Length") || 0);
-      if (declaredLen && declaredLen > MAX_UPLOAD_BYTES){
-        throw new Error(`ファイルサイズが大きすぎます（${Math.round(declaredLen/1024/1024)}MB）`);
+      // 1) Direct fetch: works when the file host sends CORS headers.
+      // 2) Otherwise, fall back to our Worker, which fetches the file server-side and
+      //    returns it with CORS headers (binary-safe).
+      let buf;
+      try{
+        const res = await fetch(url, {mode:"cors"});
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        buf = await res.arrayBuffer();
+      }catch(directErr){
+        if (!WORKER_URL) throw new Error("このサイトはCORSに対応しておらず、代理取得も利用できません");
+        const proxyUrl = WORKER_URL.replace(/\/$/,"") + "/api/fetch-file?url=" + encodeURIComponent(url);
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error("代理取得に失敗しました (HTTP " + res.status + ")");
+        buf = await res.arrayBuffer();
       }
-      const buf = await res.arrayBuffer();
       if (buf.byteLength > MAX_UPLOAD_BYTES){
         throw new Error(`ファイルサイズが大きすぎます（${Math.round(buf.byteLength/1024/1024)}MB）`);
       }
@@ -1043,7 +1051,7 @@ async function fetchUrlInto(url){
       $("urlBarTop").classList.remove("mobile-open");
     }catch(err){
       console.error(err);
-      toast("読み込みに失敗しました（PDF/EPUBのURL読み込みは、配信元がCORSに対応している場合のみ動作します）: " + err.message, 5000);
+      toast("読み込みに失敗しました: " + err.message, 5000);
     }
     return;
   }
