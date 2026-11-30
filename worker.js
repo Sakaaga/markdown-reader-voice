@@ -59,6 +59,7 @@ export default {
       "Access-Control-Allow-Methods": "GET,OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Expose-Headers": "Content-Type, Content-Length",
+      "Access-Control-Max-Age": "86400",
       "Vary": "Origin",
     };
 
@@ -80,12 +81,92 @@ export default {
   },
 };
 
-/* ---------------- fetch with timeout + size cap ---------------- */
-async function safeFetch(input, init) {
+/* ---------------- limits ---------------- */
+const MAX_REDIRECTS = 5;
+const ALLOWED_PORTS = new Set(["", "80", "443"]);
+
+/* ---------------- SSRF guard ----------------
+ * Everything here works on the *parsed* URL (WHATWG normalises decimal/hex/octal IPv4 like
+ * http://2130706433/ to 127.0.0.1 for us). It is applied to the first URL AND to every
+ * redirect hop, so a public URL can't bounce the Worker to an internal address.
+ * Known limit: it can't see DNS results, so DNS rebinding is not covered (see SECURITY.md).
+ */
+function ipv4Blocked(a, b, c) {
+  return (
+    a === 0 || a === 10 || a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||        // 100.64.0.0/10 carrier-grade NAT
+    (a === 169 && b === 254) ||                  // link-local, cloud metadata
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 0 && c === 0) ||         // 192.0.0.0/24
+    (a === 192 && b === 0 && c === 2) ||         // TEST-NET-1
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||     // benchmarking
+    (a === 198 && b === 51 && c === 100) ||      // TEST-NET-2
+    (a === 203 && b === 0 && c === 113) ||       // TEST-NET-3
+    a >= 224                                     // multicast + reserved + broadcast
+  );
+}
+
+function isBlockedUrl(u) {
+  if (!["http:", "https:"].includes(u.protocol)) return "Only http/https URLs are allowed";
+  if (u.username || u.password) return "Credentials in URLs are not allowed";
+  if (!ALLOWED_PORTS.has(u.port)) return "Only the default ports (80/443) are allowed";
+
+  let h = u.hostname.toLowerCase();
+  // Any IPv6 literal (URL.hostname keeps the [brackets]): blocked outright. Legit documents
+  // are practically never served from a bare IPv6 address, and ::1, ::ffff:127.0.0.1,
+  // fc00::/7, fe80::/10, NAT64 etc. are all too easy to get wrong one by one.
+  if (h.startsWith("[") || h.includes(":")) return "IP literals (IPv6) are not allowed";
+
+  h = h.replace(/\.+$/, ""); // "localhost." is the same host as "localhost"
+  const v4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b, c] = [Number(v4[1]), Number(v4[2]), Number(v4[3])];
+    return ipv4Blocked(a, b, c) ? "This host is not allowed" : null;
+  }
+  if (!h.includes(".")) return "Single-label hostnames are not allowed"; // intranet, etc.
+  if (
+    h === "localhost" || h.endsWith(".localhost") ||
+    /\.(local|localdomain|internal|intranet|lan|home|corp|private|home\.arpa)$/.test(h)
+  ) return "This host is not allowed";
+  return null;
+}
+
+/* ---------------- fetch with ONE deadline covering headers + body ---------------- */
+async function fetchWithGuards(startUrl, maxBytes) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    let current = startUrl;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const blocked = isBlockedUrl(current);
+      if (blocked) return { error: blocked, status: 400 };
+
+      const res = await fetch(current.toString(), {
+        headers: { "User-Agent": "markdown-reader-voice-worker/1.0" },
+        redirect: "manual", // we follow redirects ourselves so each hop is validated
+        signal: controller.signal,
+      });
+
+      if (res.status >= 300 && res.status < 400 && res.headers.get("Location")) {
+        try { current = new URL(res.headers.get("Location"), current); }
+        catch (e) { return { error: "Invalid redirect", status: 502 }; }
+        continue;
+      }
+      if (!res.ok) return { error: `Fetch failed with status ${res.status}`, status: res.status };
+
+      const declared = Number(res.headers.get("Content-Length") || 0);
+      if (declared && declared > maxBytes) return { error: "Response too large", status: 413 };
+      if (!res.body) return { error: "Empty response", status: 502 };
+
+      const bytes = await readBodyWithLimit(res, maxBytes);
+      return { bytes, contentType: res.headers.get("Content-Type") || "" };
+    }
+    return { error: "Too many redirects", status: 508 };
+  } catch (err) {
+    if (err.name === "AbortError") return { error: "Request timed out", status: 504 };
+    if (/too large/i.test(err.message)) return { error: err.message, status: 413 };
+    return { error: `Fetch failed: ${err.message}`, status: 502 };
   } finally {
     clearTimeout(timer);
   }
@@ -111,87 +192,48 @@ async function readBodyWithLimit(res, maxBytes) {
   return buf;
 }
 
-/* ---------------- SSRF guard for /api/fetch-url ---------------- */
-function isBlockedHost(hostname) {
-  const h = hostname.toLowerCase();
-  if (h === "localhost" || h.endsWith(".local") || h === "0.0.0.0") return true;
-
-  const ipv4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4) {
-    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-    if (a === 127) return true;                          // loopback
-    if (a === 10) return true;                            // 10.0.0.0/8
-    if (a === 172 && b >= 16 && b <= 31) return true;      // 172.16.0.0/12
-    if (a === 192 && b === 168) return true;               // 192.168.0.0/16
-    if (a === 169 && b === 254) return true;               // link-local / cloud metadata
-    if (a === 0) return true;
-    return false;
-  }
-
-  if (h === "::1" || h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) return true;
-
-  return false;
+// Identify what the bytes really are instead of trusting the remote server's Content-Type.
+// (Reflecting an attacker-chosen "text/html" from our origin would be a hosted-XSS/phishing vector.)
+function sniffFileType(bytes) {
+  const startsWith = (s) => s.split("").every((ch, i) => bytes[i] === ch.charCodeAt(0));
+  if (startsWith("%PDF-")) return "application/pdf";
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return "application/epub+zip"; // ZIP container
+  return null;
 }
 
 async function handleFetchUrl(url, corsHeaders, mode) {
   const target = url.searchParams.get("url");
-  if (!target) {
-    return json({ error: "url query parameter is required" }, 400, corsHeaders);
-  }
+  if (!target) return json({ error: "url query parameter is required" }, 400, corsHeaders);
   let parsed;
-  try {
-    parsed = new URL(target);
-  } catch (e) {
-    return json({ error: "Invalid URL" }, 400, corsHeaders);
-  }
-  if (!["http:", "https:"].includes(parsed.protocol)) {
-    return json({ error: "Only http/https URLs are allowed" }, 400, corsHeaders);
-  }
-  if (isBlockedHost(parsed.hostname)) {
-    return json({ error: "This host is not allowed" }, 400, corsHeaders);
-  }
-
-  let res;
-  try {
-    res = await safeFetch(parsed.toString(), {
-      headers: { "User-Agent": "markdown-reader-voice-worker/1.0" },
-      redirect: "follow",
-    });
-  } catch (err) {
-    const msg = err.name === "AbortError" ? "Request timed out" : err.message;
-    return json({ error: `Fetch failed: ${msg}` }, 502, corsHeaders);
-  }
-  if (!res.ok) {
-    return json({ error: `Fetch failed with status ${res.status}` }, res.status, corsHeaders);
-  }
+  try { parsed = new URL(target); } catch (e) { return json({ error: "Invalid URL" }, 400, corsHeaders); }
 
   const limit = mode === "binary" ? MAX_FILE_BYTES : MAX_TEXT_BYTES;
-  const declared = Number(res.headers.get("Content-Length") || 0);
-  if (declared && declared > limit) {
-    return json({ error: "Response too large" }, 413, corsHeaders);
-  }
-
-  let bytes;
-  try {
-    bytes = await readBodyWithLimit(res, limit);
-  } catch (err) {
-    return json({ error: err.message }, 413, corsHeaders);
-  }
+  const result = await fetchWithGuards(parsed, limit);
+  if (result.error) return json({ error: result.error }, result.status, corsHeaders);
 
   const headers = new Headers(corsHeaders);
+  // Defence in depth for anyone who opens a /api/ URL directly in a browser tab.
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
+  headers.set("Cache-Control", "no-store");
+
   if (mode === "binary") {
-    // Pass the bytes through untouched so PDF/EPUB stay valid files.
-    headers.set("Content-Type", res.headers.get("Content-Type") || "application/octet-stream");
-    headers.set("Content-Length", String(bytes.byteLength));
-    headers.set("Cache-Control", "no-store");
-    return new Response(bytes, { status: 200, headers });
+    const type = sniffFileType(result.bytes);
+    if (!type) return json({ error: "Not a PDF or EPUB file" }, 415, corsHeaders);
+    headers.set("Content-Type", type);
+    headers.set("Content-Length", String(result.bytes.byteLength));
+    return new Response(result.bytes, { status: 200, headers });
+  }
+  if (/^(image|video|audio)\//i.test(result.contentType) || /^application\/(pdf|zip|epub)/i.test(result.contentType)) {
+    return json({ error: "Not a text document" }, 415, corsHeaders);
   }
   headers.set("Content-Type", "text/plain; charset=utf-8");
-  return new Response(new TextDecoder("utf-8").decode(bytes), { status: 200, headers });
+  return new Response(new TextDecoder("utf-8").decode(result.bytes), { status: 200, headers });
 }
 
 function json(obj, status, corsHeaders) {
   const headers = new Headers(corsHeaders);
   headers.set("Content-Type", "application/json");
+  headers.set("X-Content-Type-Options", "nosniff");
   return new Response(JSON.stringify(obj), { status, headers });
 }

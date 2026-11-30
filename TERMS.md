@@ -26,7 +26,7 @@
 ## 4. ElevenLabs等の第三者サービスの利用について
 
 - ElevenLabsエンジンをご利用になる場合、利用者ご自身のElevenLabsアカウント・APIキーが必要です。**当該APIキーの利用に伴う課金・利用量の消費は、利用者とElevenLabsとの契約に基づくものであり、運営者は一切関与・保証しません。**
-- 第三者サービス（ElevenLabs、GitHub Pages、jsDelivr、Google Fonts等）の利用条件・可用性の変更、障害、サービス終了等について、運営者は責任を負いません。
+- 第三者サービス（ElevenLabs、Cloudflare、jsDelivr、Google Fonts等）の利用条件・可用性の変更、障害、サービス終了等について、運営者は責任を負いません。
 
 ## 5. 禁止事項
 

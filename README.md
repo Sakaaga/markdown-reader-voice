@@ -80,7 +80,7 @@ KV・D1・Pagesは使用していません（Worker単体で完結します）�
 ## セキュリティについて
 
 - ElevenLabsのAPIキーは利用者自身のブラウザのLocalStorageにのみ保存され、運営者のサーバーには一切送信されません。
-- `worker.js`（任意・URL読み込みのCORS回避用）は、`localhost`・プライベートIP宛のリクエストを拒否（SSRF対策）、タイムアウト（10秒）・取得サイズ上限（2MB）を設定しています。
+- `worker.js`（任意・URL読み込みのCORS回避用）は、`localhost`・プライベートIP宛のリクエストを拒否（SSRF対策）、リダイレクトの各ホップも検証、タイムアウト（10秒・本体の受信まで含む）、取得サイズ上限（Markdown 2MB / PDF・EPUB 100MB）、PDF/EPUBは中身の形式を判定して返す、などの対策をしています。
 - 読み込んだMarkdown/PDF/EPUB内のHTMLはDOMPurifyでサニタイズし、`<script>`・`<iframe>`・`<form>`・インラインイベントハンドラ等を除去しています。
 - 詳細は[SECURITY.md](./SECURITY.md)を参照してください。
 

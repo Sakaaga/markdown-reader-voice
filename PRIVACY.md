@@ -33,11 +33,15 @@
 
 | サービス | 用途 | 送信される情報 |
 |---|---|---|
-| GitHub Pages | 本アプリ自体のホスティング | 通常のWebアクセスログ（GitHubの[プライバシーポリシー](https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement)参照） |
+| Cloudflare Pages | 本アプリ自体のホスティング | 通常のWebアクセスログ（Cloudflareの[プライバシーポリシー](https://www.cloudflare.com/ja-jp/privacypolicy/)参照） |
 | jsDelivr（CDN） | Markdown解析・PDF解析・OCR等に使うライブラリの配信 | アクセス元のIPアドレス等、通常のリソース取得に伴う情報 |
 | Google Fonts | 文字フォントの配信 | 同上 |
 | ElevenLabs | 音声合成（ご自身のAPIキーを設定した場合のみ） | 読み上げ対象のテキスト。**利用者のブラウザから直接ElevenLabsへ送信され、運営者は内容を一切閲覧・保存できません。** 取り扱いはElevenLabsの[プライバシーポリシー](https://elevenlabs.io/privacy-policy)に従います |
-| Cloudflare Workers | URL指定でMarkdownを読み込む際、読み込み先がCORSに対応していない場合のみ、代理取得のために利用 | 指定されたURLとその取得結果。運営者側でログ・保存は行っていませんが、通信経路として一時的に経由します |
+| Cloudflare Workers | URL指定でMarkdown・PDF・EPUBを読み込む際、読み込み先がCORSに対応していない場合のみ、代理取得のために利用 | 指定されたURLとその取得結果（ファイルの内容）。運営者側でログ・保存は行っておらず、取得後ただちに破棄されますが、通信経路として一時的に経由します |
+
+## 文書内の外部リンク・画像について
+
+読み込んだ文書（Markdown・EPUB等）に外部サイトの画像が含まれている場合、その画像は文書の作者が指定した外部サーバーから、利用者のブラウザが直接取得します。このとき、画像の配信元には利用者のIPアドレス等が伝わります（本アプリはRefererヘッダーを送らないよう設定しています）。出所の分からない文書を開く際はご注意ください。
 
 ## Tesseract.js（OCR）について
 

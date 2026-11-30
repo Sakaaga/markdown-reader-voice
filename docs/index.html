@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>読み上げリーダー | Markdown Voice Reader</title>
 <script>
@@ -15,7 +16,7 @@ try{
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/atom-one-dark.min.css">
 
 <style>
@@ -822,11 +823,11 @@ details.notes-details summary:hover{color:var(--text);}
 
 <!-- ===== Libraries ===== -->
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js"></script>
@@ -1019,8 +1020,13 @@ $("urlInputTop").addEventListener("keydown", (e)=>{ if(e.key==="Enter") fetchUrl
 
 async function fetchUrlInto(url){
   if (!url) return;
-  const kind = detectFileKind(url, "");
-  const name = baseName(decodeURIComponent(url.split("/").pop() || "document").split("?")[0]);
+  let parsedUrl;
+  try{ parsedUrl = new URL(url); }catch(e){ toast("URLの形式が正しくありません", 3500); return; }
+  if (!["http:", "https:"].includes(parsedUrl.protocol)){ toast("http:// または https:// のURLを入力してください", 3500); return; }
+  const kind = detectFileKind(parsedUrl.pathname, "");
+  let rawName = parsedUrl.pathname.split("/").pop() || "document";
+  try{ rawName = decodeURIComponent(rawName); }catch(e){ /* keep the raw (malformed) name */ }
+  const name = baseName(rawName);
 
   if (kind === "pdf" || kind === "epub"){
     // Binary formats: the shared Worker's URL proxy only handles text (Markdown) documents,
@@ -1101,12 +1107,27 @@ function hashText(str){
   for (let i=0;i<str.length;i++){ h = ((h<<5)+h) + str.charCodeAt(i); h |= 0; }
   return (h>>>0).toString(36) + "_" + str.length.toString(36);
 }
+function pruneBookmarks(max = 100){
+  try{
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.startsWith(BOOKMARK_PREFIX)){
+        let at = 0; try{ at = JSON.parse(localStorage.getItem(k)).savedAt || 0; }catch(e){}
+        keys.push([k, at]);
+      }
+    }
+    if (keys.length <= max) return;
+    keys.sort((a, b)=> a[1] - b[1]).slice(0, keys.length - max).forEach(([k])=> localStorage.removeItem(k));
+  }catch(e){}
+}
 function saveBookmark(index){
   if (!currentDocHash || index < 0 || !readQueue.length) return;
   try{
     localStorage.setItem(BOOKMARK_PREFIX + currentDocHash, JSON.stringify({
       index, total: readQueue.length, title: currentMarkdownTitle, savedAt: Date.now()
     }));
+    if (Math.random() < 0.02) pruneBookmarks();
   }catch(e){}
 }
 function loadBookmark(){
@@ -1143,16 +1164,36 @@ $("resumeDismissBtn").onclick = ()=>{
   clearBookmark();
 };
 
+let sanitizerHooksInstalled = false;
+function installSanitizerHooks(){
+  if (sanitizerHooksInstalled) return;
+  sanitizerHooksInstalled = true;
+  DOMPurify.addHook("afterSanitizeAttributes", (node)=>{
+    const tag = node.tagName;
+    // The only <input> a document legitimately needs is the read-only checkbox in GFM task
+    // lists. Any other input (text/password...) would be a ready-made phishing field.
+    if (tag === "INPUT"){
+      if ((node.getAttribute("type") || "").toLowerCase() !== "checkbox") { node.remove(); return; }
+      node.setAttribute("disabled", "");
+    }
+    // Remote images can't learn which page/document you are reading.
+    if (tag === "IMG") node.setAttribute("referrerpolicy", "no-referrer");
+    // Links from untrusted documents never get window.opener or a Referer.
+    if (tag === "A") node.setAttribute("rel", "noopener noreferrer");
+  });
+}
+
 function sanitizeHtml(rawHtml){
+  installSanitizerHooks();
   return DOMPurify.sanitize(rawHtml, {
     ADD_ATTR: ["target", "align"],
-    // Belt-and-suspenders on top of DOMPurify's already-safe defaults (which strip
-    // <script>, on*=, javascript: URLs, etc.): explicitly forbid tags/attrs that have
-    // no legitimate place in a rendered document but could enable XSS, clickjacking,
-    // or CSS-based data exfiltration if smuggled in via raw HTML (Markdown's raw-HTML
-    // passthrough, or a crafted EPUB chapter).
+    // Belt-and-suspenders on top of DOMPurify's safe defaults: forbid tags/attrs that have no
+    // legitimate place in a rendered document but enable XSS, clickjacking or exfiltration.
     FORBID_TAGS: ["script","style","iframe","object","embed","form","button","link","meta","base"],
     FORBID_ATTR: ["style","srcdoc","formaction"],
+    // Prefix author-supplied id/name with "user-content-" so a document can't shadow the
+    // app's own elements (e.g. <div id="toast">) and hijack document.getElementById().
+    SANITIZE_NAMED_PROPS: true,
   });
 }
 
@@ -1215,6 +1256,7 @@ function guessTitle(md){
 ========================================================= */
 const OCR_LANGS = "jpn+eng";
 const OCR_CONFIDENCE_WARN_THRESHOLD = 75; // Tesseract's 0-100 mean confidence score
+const PDF_MAX_PAGES = 3000; // a crafted PDF can claim millions of pages
 const OCR_MAX_PAGES = 40; // safety cap so a huge scanned book can't hang the tab indefinitely
 let ocrWorker = null;
 
@@ -1258,7 +1300,9 @@ async function ocrPageToHtml(page, pageNum, totalPages){
 async function loadPdf(arrayBuffer, titleGuess){
   revokeEpubImages();
   if (!window.pdfjsLib) throw new Error("PDF読み込み用のライブラリが読み込まれていません");
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  // isEvalSupported:false is the documented mitigation for CVE-2024-4367 (arbitrary JS execution
+  // from a crafted PDF font) in pdf.js versions before 4.2.67.
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false, enableXfa: false }).promise;
 
   let meta = null;
   try{ meta = await pdf.getMetadata(); }catch(e){}
@@ -1268,7 +1312,12 @@ async function loadPdf(arrayBuffer, titleGuess){
   let ocrPageCount = 0;
   let ocrCapReached = false;
 
-  for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+  const pageLimit = Math.min(pdf.numPages, PDF_MAX_PAGES);
+  if (pdf.numPages > PDF_MAX_PAGES){
+    htmlParts.push(`<div class="ocr-note">⚠ ページ数が多いため、先頭の${PDF_MAX_PAGES}ページのみ読み込んでいます（全${pdf.numPages}ページ）。</div>`);
+  }
+
+  for (let pageNum = 1; pageNum <= pageLimit; pageNum++){
     const page = await pdf.getPage(pageNum);
     const textContent = await page.getTextContent();
     const items = textContent.items.filter(it => it.str && it.str.trim().length);
@@ -1372,6 +1421,8 @@ function escapeHtml(s){
    referenced by relative paths inside the zip are converted to blob URLs so
    they actually display.
 ========================================================= */
+const EPUB_MAX_ENTRIES = 5000;
+const EPUB_MAX_UNPACKED_BYTES = 500 * 1024 * 1024;
 let epubImageUrls = []; // tracked so we can revoke them when a new document loads
 
 function revokeEpubImages(){
@@ -1394,6 +1445,12 @@ function resolvePath(base, relative){
 async function loadEpub(arrayBuffer, titleGuess){
   if (!window.JSZip) throw new Error("EPUB読み込み用のライブラリが読み込まれていません");
   const zip = await JSZip.loadAsync(arrayBuffer);
+  const entries = Object.values(zip.files);
+  // Zip-bomb guard: a few KB of archive can claim gigabytes once unpacked.
+  const declaredTotal = entries.reduce((n, f)=> n + ((f._data && f._data.uncompressedSize) || 0), 0);
+  if (entries.length > EPUB_MAX_ENTRIES || declaredTotal > EPUB_MAX_UNPACKED_BYTES){
+    throw new Error("EPUBの内容が大きすぎるため読み込めません");
+  }
   const parser = new DOMParser();
 
   const containerXml = await zip.file("META-INF/container.xml").async("string");

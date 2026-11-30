@@ -69,12 +69,15 @@ code{background:var(--bg-soft);padding:.1em .4em;border-radius:4px;font-size:.9e
   <p>本アプリの動作にあたり、以下の第三者サービスと通信が発生します。それぞれのプライバシーポリシーもご確認ください。</p>
   <table>
     <tr><th>サービス</th><th>用途</th><th>送信される情報</th></tr>
-    <tr><td>GitHub Pages</td><td>本アプリ自体のホスティング</td><td>通常のWebアクセスログ（GitHubの<a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>参照）</td></tr>
+    <tr><td>Cloudflare Pages</td><td>本アプリ自体のホスティング</td><td>通常のWebアクセスログ（Cloudflareの<a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>参照）</td></tr>
     <tr><td>jsDelivr（CDN）</td><td>Markdown解析・PDF解析・OCR等に使うライブラリの配信</td><td>アクセス元のIPアドレス等、通常のリソース取得に伴う情報</td></tr>
     <tr><td>Google Fonts</td><td>文字フォントの配信</td><td>同上</td></tr>
     <tr><td>ElevenLabs</td><td>音声合成（ご自身のAPIキーを設定した場合のみ）</td><td>読み上げ対象のテキスト。<strong>利用者のブラウザから直接ElevenLabsへ送信され、運営者は内容を一切閲覧・保存できません。</strong>取り扱いはElevenLabsの<a href="https://elevenlabs.io/privacy-policy" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>に従います</td></tr>
-    <tr><td>Cloudflare Workers</td><td>URL指定でMarkdownを読み込む際、読み込み先がCORSに対応していない場合のみ、代理取得のために利用</td><td>指定されたURLとその取得結果。運営者側でログ・保存は行っていませんが、通信経路として一時的に経由します</td></tr>
+    <tr><td>Cloudflare Workers</td><td>URL指定でMarkdown・PDF・EPUBを読み込む際、読み込み先がCORSに対応していない場合のみ、代理取得のために利用</td><td>指定されたURLとその取得結果（ファイルの内容）。運営者側でログ・保存は行っておらず、取得後ただちに破棄されますが、通信経路として一時的に経由します</td></tr>
   </table>
+
+  <h2>文書内の外部リンク・画像について</h2>
+  <p>読み込んだ文書（Markdown・EPUB等）に外部サイトの画像が含まれている場合、その画像は文書の作者が指定した外部サーバーから、利用者のブラウザが直接取得します。このとき、画像の配信元には利用者のIPアドレス等が伝わります（本アプリはRefererヘッダーを送らないよう設定しています）。出所の分からない文書を開く際はご注意ください。</p>
 
   <h2>Tesseract.js（OCR）について</h2>
   <p>PDFの画像スキャンページの文字認識（OCR）は、ブラウザ内でTesseract.js（WebAssembly）を実行して行っています。画像データが外部サーバーに送信されることはありません。認識に必要な言語データ（数MB）は初回利用時にjsDelivrからダウンロードされます。</p>
